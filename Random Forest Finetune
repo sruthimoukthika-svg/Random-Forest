@@ -1,0 +1,59 @@
+import pandas as pd
+import sklearn
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+#create data to be tested
+data = {
+    "Age": [18, 22, 25, 28, 30, 35, 40, 45],
+    "MonthlyIncome": [1200, 1800, 2500, 3200, 3500, 4200, 5000, 5500],
+    "Purchased": [0, 0, 1, 1, 1, 1, 1, 1]
+}
+
+#makes the data into a table or DataFrame and stores it in a variable
+dataframe = pd.DataFrame(data)
+
+#index false makes it so that it doesnt create an extra column
+dataframe.to_csv("customers.csv", index=False)
+
+#read csv using pandas
+dataframe = pd.read_csv("customers.csv")
+
+#splits into X, inputs, and Y, what we want to predict
+X = dataframe[["Age", "MonthlyIncome"]]
+Y = dataframe["Purchased"]
+
+#split data into training and testing
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
+
+#Random Forest model
+#random forest-multiple decision trees
+model = RandomForestClassifier(
+    n_estimators=200, #how many decision trees
+    max_depth=2, #how many questions model can ask
+    random_state=42,
+    max_features = 'sqrt' #each tree gets the square root of the amount of features so everyone doesnt have same opinion
+)
+
+#model learns from training data
+model.fit(X_train, Y_train)
+
+#predictions for testing model
+predictions = model.predict(X_test)
+
+#print results of testing
+print("Test customers:")
+print(X_test.values)
+
+print("Predictions:")
+print(predictions)
+
+print("Actual:")
+print(Y_test.values)
+
+#print accuracy
+accuracy = accuracy_score(Y_test, predictions)
+print("Accuracy:", accuracy)
